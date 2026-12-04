@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEMO Checkout · Dulce Marea Pastelería (ficticio)</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="demo-kit.css">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--dk-accent:#ff7aa2;--pink:#ff7aa2;--deep:#3a1f3d;--bg:#fff7fa;--line:#f3d6e1;--mint:#2bb39a;--mute:#8a6f86}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--deep);font-size:15px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1.2rem;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:.5rem}
+.logo{font-weight:800;font-size:1.25rem}.logo span{color:var(--pink)}
+.steps{max-width:100%;min-width:0;display:flex;gap:.3rem;flex-wrap:wrap}
+.steps button{border:0;background:#f8e9ef;color:var(--mute);padding:.4rem .7rem;border-radius:999px;font:700 12.5px Nunito;cursor:pointer}
+.steps button.on{background:var(--deep);color:#fff}.steps button.done{background:#d9f3ec;color:#147a66}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr);gap:1.2rem;max-width:1100px;margin:1.2rem auto;padding:0 1rem 5rem}
+.panel{background:#fff;border:1px solid var(--line);border-radius:22px;padding:1.2rem}
+h2{font-size:1.3rem;margin-bottom:.8rem;display:flex;align-items:center;flex-wrap:wrap}
+.prods{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem}
+.prod{border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.prod img{width:100%;height:120px;object-fit:cover}
+.prod div{padding:.7rem .8rem;display:flex;flex-direction:column;gap:.3rem;flex:1}
+.prod b{font-size:1rem}.prod small{color:var(--mute)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.add{border:0;background:var(--pink);color:#fff;border-radius:12px;padding:.45rem .8rem;font:800 14px Nunito;cursor:pointer}
+.qty{display:inline-flex;align-items:center;gap:.4rem}.qty button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:800}
+.cart-item{display:flex;justify-content:space-between;align-items:center;padding:.55rem 0;border-bottom:1px dashed var(--line);gap:.5rem}
+.cart-item .n{flex:1;min-width:0}
+.bar{height:10px;background:#f8e9ef;border-radius:9px;overflow:hidden;margin:.4rem 0}.bar i{display:block;height:100%;background:var(--mint);transition:width .4s}
+.tot{display:grid;gap:.25rem;margin-top:.8rem}.tot div{display:flex;justify-content:space-between}.tot .big{font-size:1.35rem;font-weight:800;border-top:2px solid var(--line);padding-top:.4rem;margin-top:.2rem}
+.disc{color:var(--mint);font-weight:700}
+.btn{width:100%;border:0;background:var(--deep);color:#fff;padding:.9rem;border-radius:14px;font:800 16px Nunito;cursor:pointer;margin-top:.8rem}
+.btn.ghost{background:#fff;color:var(--deep);border:1.5px solid var(--deep)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+label{display:grid;gap:.25rem;font-weight:700;font-size:14px;margin-bottom:.7rem}
+input,select{font:16px Nunito;padding:.65rem .8rem;border:1.5px solid var(--line);border-radius:12px;background:#fffafc}
+input.err{border-color:#e25555}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.8rem}
+.opt{border:2px solid var(--line);border-radius:16px;padding:.8rem;cursor:pointer;background:#fff}
+.opt.on{border-color:var(--pink);background:#fff0f5}
+.opt b{display:block}.opt small{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem}
+.chips button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:.5rem .7rem;font:700 13.5px Nunito;cursor:pointer}
+.chips button.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.chips button:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.ups{display:grid;gap:.6rem}
+.up{display:flex;gap:.8rem;align-items:center;border:2px dashed var(--line);border-radius:16px;padding:.7rem}
+.up.on{border-style:solid;border-color:var(--mint);background:#effaf7}
+.up img{width:64px;height:64px;border-radius:12px;object-fit:cover}
+.up .n{flex:1}
+.coupon{display:flex;gap:.4rem;margin-top:.6rem}.coupon input{flex:1}
+.coupon button{border:0;background:var(--mint);color:#fff;border-radius:12px;padding:0 1rem;font:800 14px Nunito;cursor:pointer}
+.hint{font-size:13px;color:var(--mute)}
+.screen{display:none}.screen.on{display:block}
+.done-box{text-align:center;padding:1rem}
+.done-box .big{font-size:3rem}
+.rec{margin-top:1rem;background:#f4fff9;border:1.5px solid #bfe9dc;border-radius:16px;padding:1rem;text-align:left}
+.bubble{background:#dcf8c6;border-radius:12px 12px 12px 2px;padding:.7rem .8rem;margin:.5rem 0;font-size:14px;white-space:pre-wrap}
+.abandon{margin-top:.8rem;font-size:13px;text-align:center}
+.abandon button{background:none;border:0;color:var(--pink);font:800 13px Nunito;text-decoration:underline;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(58,31,61,.45);display:none;align-items:center;justify-content:center;z-index:8000;padding:1rem}
+.modal.on{display:flex}
+.modal .card{background:#fff;border-radius:22px;max-width:440px;width:100%;padding:1.3rem;max-height:90vh;overflow:auto}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}.prods{grid-template-columns:1fr 1fr}.summary{order:-1}}
+@media(max-width:420px){.prods{grid-template-columns:1fr}.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+ <div class="logo">Dulce <span>Marea</span> · <small style="font-weight:600;color:var(--mute)">pastelería ficticia · Viña del Mar</small></div>
+ <div class="steps" id="steps" data-why="pasos"></div>
+</div>
+<div class="main">
+ <div class="panel">
+  <section class="screen on" id="s0">
+   <h2 data-why="catalogo"><span>1 · Elige tus tortas y dulces</span></h2>
+   <div class="prods" id="prods"></div>
+  </section>
+  <section class="screen" id="s1">
+   <h2 data-why="datos"><span>2 · Tus datos</span></h2>
+   <label>Nombre<input id="fNombre" placeholder="Ej: Javiera" autocomplete="name"></label>
+   <label>WhatsApp<input id="fTel" placeholder="+56 9 1234 5678" inputmode="tel"></label>
+   <label>Correo (opcional)<input id="fMail" placeholder="nombre@correo.cl" type="email"></label>
+   <p class="hint">Solo pedimos lo necesario para entregarte el pedido y avisarte.</p>
+   <button class="btn" type="button" onclick="go(2)">Continuar a entrega</button>
+  </section>
+  <section class="screen" id="s2">
+   <h2 data-why="entrega"><span>3 · ¿Retiro o despacho?</span></h2>
+   <div class="opts">
+    <div class="opt" data-mod="retiro"><b>🏪 Retiro en tienda</b><small>Viña del Mar, sector 5 Norte · gratis</small></div>
+    <div class="opt on" data-mod="despacho"><b>🛵 Despacho</b><small>Costo según zona</small></div>
+   </div>
+   <label id="zonaWrap">Zona de despacho<select id="zona"></select></label>
+   <p class="hint" id="zonaHint"></p>
+   <button class="btn" type="button" onclick="go(3)">Elegir fecha y hora</button>
+  </section>
+  <section class="screen" id="s3">
+   <h2 data-why="fecha"><span>4 · ¿Para cuándo?</span></h2>
+   <div class="chips" id="fechas"></div>
+   <div class="chips" id="horas"></div>
+   <p class="hint">Los bloques llenos se ven tachados: nadie elige un horario que después no se puede cumplir.</p>
+   <button class="btn" type="button" onclick="go(4)">Continuar</button>
+  </section>
+  <section class="screen" id="s4">
+   <h2 data-why="upsell"><span>5 · ¿Le sumamos un detalle?</span></h2>
+   <div class="ups" id="ups"></div>
+   <button class="btn" type="button" onclick="go(5)">Ver resumen</button>
+  </section>
+  <section class="screen" id="s5">
+   <h2 data-why="resumen"><span>6 · Revisa y confirma</span></h2>
+   <div id="resumen"></div>
+   <button class="btn" type="button" onclick="confirmar()">Confirmar pedido</button>
+   <span class="dk-sim" style="margin-top:.6rem">Simulación · en tu negocio aquí se cobra (Mercado Pago, PayPal o transferencia)</span>
+  </section>
+  <section class="screen" id="s6"><div class="done-box" id="done"></div></section>
+ </div>
+ <aside class="panel summary">
+  <h2 data-why="carrito"><span>🛒 Tu pedido</span></h2>
+  <div id="cart"></div>
+  <div data-why="envio" style="margin-top:.6rem"><span class="hint why-slot" id="freeTxt"></span><div class="bar"><i id="freeBar"></i></div></div>
+  <div class="coupon" data-why="cupon"><input id="cup" placeholder="Cupón (prueba DULCE10)"><button type="button" onclick="aplicarCupon()">Aplicar</button></div>
+  <div class="tot" id="tot"></div>
+  <button class="btn" id="nextBtn" type="button" onclick="next()">Continuar</button>
+  <div class="abandon" data-why="abandono">¿Y si el cliente se va? <button type="button" onclick="abandonar()">Simular carrito abandonado</button></div>
+ </aside>
+</div>
+<div class="modal" id="modal"><div class="card" id="modalCard"></div></div>
+
+<script src="demo-kit.js"></script>
+<script>
+window.WHY={
+ pasos:{t:"Pasos visibles",d:"El cliente sabe cuánto le falta. Un checkout por pasos cortos se abandona menos que un formulario eterno, y puedes volver atrás sin perder nada."},
+ catalogo:{t:"Agregar sin salir de la página",d:"Agregas y el carrito se actualiza al lado, con el total a la vista. Sin recargas ni sorpresas al final."},
+ datos:{t:"Pocos datos, bien pedidos",d:"Nombre y WhatsApp. El correo es opcional. Cada campo obligatorio que sobra es gente que abandona."},
+ entrega:{t:"Despacho por zona, transparente",d:"El costo cambia en vivo según Viña, Reñaca, Concón u otra zona. El costo de envío oculto hasta el final es la causa número uno de abandono."},
+ envio:{t:"Barra de envío gratis",d:"“Te faltan $X para despacho gratis” empuja a sumar un producto más. Sube el ticket sin descuento agresivo."},
+ fecha:{t:"Agenda con cupos reales",d:"Fecha y bloque horario con cupos. Menos mensajes de “¿a qué hora llega?” y pedidos que sí se pueden cumplir."},
+ upsell:{t:"Upsell en el momento justo",d:"Velas, tarjeta o caja de regalo cuando el cliente ya decidió comprar: es el momento de mayor disposición. Un clic y se suma."},
+ resumen:{t:"Resumen claro antes de pagar",d:"Qué, cuándo, dónde y cuánto, en una sola vista. Evita errores, reclamos y devoluciones."},
+ carrito:{t:"Carrito siempre visible",d:"El total, el envío y el descuento se ven en todo momento. La confianza se construye con números claros."},
+ cupon:{t:"Cupón que se ve aplicado",d:"El descuento aparece en verde al instante. Útil para campañas, influencers o recuperar carritos (prueba DULCE10)."},
+ abandono:{t:"Recuperar carritos abandonados",d:"Si el cliente dejó su WhatsApp y no terminó, el sistema le recuerda su pedido con un cupón. Es plata que ya estaba en la puerta."}
+};
+var P=[
+ {id:1,n:"Torta tres leches",d:"15 personas",p:24990,img:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=60"},
+ {id:2,n:"Cheesecake maracuyá",d:"10 personas",p:19990,img:"https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=600&q=60"},
+ {id:3,n:"Caja 12 alfajores",d:"Manjar y nuez",p:8990,img:"https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=600&q=60"},
+ {id:4,n:"Kuchen de frambuesa",d:"8 porciones",p:12490,img:"https://images.unsplash.com/photo-1464305795204-6f5bbfc7fb81?auto=format&fit=crop&w=600&q=60"}
+];
+var UPS=[
+ {id:"u1",n:"Velas + topper “Feliz cumpleaños”",p:2990,img:"https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=200&q=60"},
+ {id:"u2",n:"Tarjeta escrita a mano",p:1990,img:"https://images.unsplash.com/photo-1607344645866-009c320b63e0?auto=format&fit=crop&w=200&q=60"},
+ {id:"u3",n:"Caja regalo con cinta",p:3490,img:"https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=200&q=60"}
+];
+var ZONAS=[["Viña del Mar",3500],["Reñaca / Jardín del Mar",2500],["Concón",4000],["Valparaíso",4500],["Quilpué / Villa Alemana",5500]];
+var FREE=40000;
+var S={cart:{1:1},ups:{},mod:"despacho",zona:0,fecha:null,hora:null,cup:null,step:0,max:0};
+var NAMES=["Carrito","Datos","Entrega","Fecha","Extra","Resumen"];
+function sub(){var s=0;for(var k in S.cart){var p=P.find(function(x){return x.id==k});s+=p.p*S.cart[k];}for(var u in S.ups){if(S.ups[u])s+=UPS.find(function(x){return x.id==u}).p;}return s;}
+function envio(){if(S.mod==="retiro")return 0;return sub()>=FREE?0:ZONAS[S.zona][1];}
+function desc(){return S.cup?Math.round(sub()*0.10):0;}
+function total(){return sub()+envio()-desc();}
+function items(){return Object.keys(S.cart).reduce(function(a,k){return a+S.cart[k]},0);}
+function renderProds(){document.getElementById("prods").innerHTML=P.map(function(p){var q=S.cart[p.id]||0;return '<div class="prod"><img src="'+p.img+'" alt="'+p.n+'"><div><b>'+p.n+'</b><small>'+p.d+'</small><div class="row"><span>'+DK.clp(p.p)+'</span>'+(q?'<span class="qty"><button onclick="qty('+p.id+',-1)">−</button>'+q+'<button onclick="qty('+p.id+',1)">+</button></span>':'<button class="add" onclick="qty('+p.id+',1)">Agregar</button>')+'</div></div></div>';}).join("");}
+function qty(id,d){S.cart[id]=(S.cart[id]||0)+d;if(S.cart[id]<=0)delete S.cart[id];render();if(d>0)DK.toast("Agregado ✓ · el total y el envío se recalculan al lado");}
+function renderCart(){
+ var c=document.getElementById("cart");var keys=Object.keys(S.cart);
+ c.innerHTML=keys.length?keys.map(function(k){var p=P.find(function(x){return x.id==k});return '<div class="cart-item"><span class="n">'+S.cart[k]+'× '+p.n+'</span><span>'+DK.clp(p.p*S.cart[k])+'</span><span class="qty"><button onclick="qty('+k+',-1)">−</button><button onclick="qty('+k+',1)">+</button></span></div>';}).join("")+UPS.filter(function(u){return S.ups[u.id]}).map(function(u){return '<div class="cart-item"><span class="n">🎁 '+u.n+'</span><span>'+DK.clp(u.p)+'</span></div>'}).join(""):'<p class="hint">Tu carrito está vacío. Agrega algo rico 🍰</p>';
+ var s=sub(),falta=FREE-s;
+ document.getElementById("freeTxt").innerHTML=S.mod==="retiro"?"Retiro en tienda: sin costo de envío.":(falta>0?"Te faltan <b>"+DK.clp(falta)+"</b> para despacho gratis":"🎉 ¡Tienes despacho gratis!");
+ document.getElementById("freeBar").style.width=Math.min(100,s/FREE*100)+"%";
+ var e=envio();
+ document.getElementById("tot").innerHTML='<div><span>Subtotal</span><span>'+DK.clp(s)+'</span></div><div><span>Envío'+(S.mod==="despacho"?" · "+ZONAS[S.zona][0]:" · retiro")+'</span><span>'+(e?DK.clp(e):"Gratis")+'</span></div>'+(S.cup?'<div class="disc"><span>Cupón DULCE10 (−10%)</span><span>−'+DK.clp(desc())+'</span></div>':'')+'<div class="big"><span>Total</span><span>'+DK.clp(total())+'</span></div>';
+ var nb=document.getElementById("nextBtn");nb.style.display=S.step>=5?"none":"block";nb.disabled=!items();nb.textContent=S.step===0?"Ir a pagar ("+items()+")":"Continuar";
+}
+function renderSteps(){document.getElementById("steps").innerHTML=NAMES.map(function(n,i){return '<button class="'+(i===S.step?"on":(i<S.max||i<S.step?"done":""))+'" onclick="go('+i+')">'+(i+1)+' '+n+'</button>';}).join("")+'<span class="why-slot"></span>';DK.scan(document.getElementById("steps").parentNode);}
+function valid(to){
+ if(to>=1&&!items()){DK.toast("Agrega al menos un producto");return 0;}
+ if(to>=2){var n=document.getElementById("fNombre"),t=document.getElementById("fTel");var ok=n.value.trim().length>1&&t.value.replace(/\D/g,"").length>=8;n.classList.toggle("err",n.value.trim().length<2);t.classList.toggle("err",t.value.replace(/\D/g,"").length<8);if(!ok){if(S.step!==1){S.step=1;show();}DK.toast("Falta tu nombre o WhatsApp (puedes inventarlos, es demo)");return 0;}}
+ if(to>=4&&(!S.fecha||!S.hora)){if(S.step!==3){S.step=3;show();}DK.toast("Elige fecha y bloque horario");return 0;}
+ return 1;}
+function go(i){if(i>S.step&&!valid(i))return;S.step=i;S.max=Math.max(S.max,i);show();}
+function next(){go(S.step+1);}
+function show(){document.querySelectorAll(".screen").forEach(function(s,i){s.classList.toggle("on",i===S.step)});if(S.step===5)renderResumen();render();if(window.innerWidth<820)window.scrollTo({top:0,behavior:"smooth"});}
+// entrega
+document.querySelectorAll(".opt").forEach(function(o){o.onclick=function(e){if(e.target.classList.contains("dk-dot"))return;S.mod=o.dataset.mod;document.querySelectorAll(".opt").forEach(function(x){x.classList.toggle("on",x===o)});document.getElementById("zonaWrap").style.display=S.mod==="retiro"?"none":"grid";zh();render();};});
+var zs=document.getElementById("zona");zs.innerHTML=ZONAS.map(function(z,i){return '<option value="'+i+'">'+z[0]+' · '+DK.clp(z[1])+'</option>'}).join("");
+zs.onchange=function(){S.zona=+zs.value;zh();render();DK.toast("Envío a "+ZONAS[S.zona][0]+": "+DK.clp(ZONAS[S.zona][1])+" (gratis sobre "+DK.clp(FREE)+")");};
+function zh(){document.getElementById("zonaHint").textContent=S.mod==="retiro"?"Retiras en Viña del Mar (dirección sin número, demo).":"Cambia la zona y mira cómo cambia el envío en el resumen →";}
+// fechas
+var DIAS=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+function renderFechas(){var f=document.getElementById("fechas");f.innerHTML="";for(var i=1;i<=6;i++){var d=new Date();d.setDate(d.getDate()+i);var key=d.toISOString().slice(0,10);var b=document.createElement("button");b.type="button";b.textContent=DIAS[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1);b.dataset.k=key;b.dataset.l=b.textContent;if(d.getDay()===1)b.disabled=true;if(S.fecha===key)b.classList.add("on");b.onclick=function(){S.fecha=this.dataset.k;S.fechaL=this.dataset.l;S.hora=null;renderFechas();};f.appendChild(b);}
+ var h=document.getElementById("horas");h.innerHTML="";if(!S.fecha){h.innerHTML='<span class="hint">Elige un día para ver los bloques</span>';return;}
+ ["10:00–12:00","12:00–14:00","15:00–17:00","17:00–19:00"].forEach(function(x,j){var b=document.createElement("button");b.type="button";var lleno=(j+S.fecha.charCodeAt(9))%3===0;b.textContent=x+(lleno?" · lleno":"");b.disabled=lleno;if(S.hora===x)b.classList.add("on");b.onclick=function(){S.hora=x;renderFechas();};h.appendChild(b);});}
+function renderUps(){document.getElementById("ups").innerHTML=UPS.map(function(u){return '<div class="up'+(S.ups[u.id]?" on":"")+'"><img src="'+u.img+'" alt=""><div class="n"><b>'+u.n+'</b><div class="hint">+'+DK.clp(u.p)+'</div></div><button class="add" style="background:'+(S.ups[u.id]?"#2bb39a":"")+'" onclick="toggleUp(\''+u.id+'\')">'+(S.ups[u.id]?"✓ Agregado":"Sumar")+'</button></div>';}).join("");}
+function toggleUp(id){S.ups[id]=!S.ups[id];renderUps();render();}
+function aplicarCupon(){var v=document.getElementById("cup").value.trim().toUpperCase();if(v==="DULCE10"||v==="VUELVE10"){S.cup=v;DK.toast("Cupón aplicado: −10% ✓");}else{S.cup=null;DK.toast("Cupón no válido. Prueba con DULCE10");}render();}
+function renderResumen(){var n=document.getElementById("fNombre").value;document.getElementById("resumen").innerHTML='<div class="rec" style="margin-top:0;background:#fff7fa;border-color:var(--line)"><p><b>👤</b> '+DK.esc(n)+' · '+DK.esc(document.getElementById("fTel").value)+'</p><p><b>'+(S.mod==="retiro"?"🏪 Retiro en tienda":"🛵 Despacho a "+ZONAS[S.zona][0])+'</b></p><p><b>📅</b> '+S.fechaL+' · '+S.hora+'</p><p style="margin-top:.5rem"><b>'+items()+' producto(s)</b>'+(Object.values(S.ups).some(Boolean)?' + detalles de regalo':'')+'</p><p style="font-size:1.3rem;font-weight:800;margin-top:.5rem">Total '+DK.clp(total())+'</p></div><p class="hint" style="margin-top:.5rem">Puedes tocar cualquier paso de arriba para corregir.</p>';}
+function confirmar(){var code="DM-"+String(Date.now()).slice(-5);var n=document.getElementById("fNombre").value;S.step=6;S.max=6;show();
+ var msg="Hola, soy "+n+". Confirmo el pedido "+code+" para "+S.fechaL+" "+S.hora+", total "+DK.clp(total());
+ document.getElementById("done").innerHTML='<div class="big">🎂</div><h2 style="justify-content:center">¡Pedido '+code+' recibido!</h2><p>Gracias, '+DK.esc(n)+'. Te avisamos por WhatsApp cuando salga.</p><div class="rec"><b>Lo que llega a la pastelería:</b><div class="bubble">🆕 Pedido '+code+'\n'+items()+' producto(s) · '+DK.clp(total())+'\n'+(S.mod==="retiro"?"Retiro":"Despacho "+ZONAS[S.zona][0])+'\n'+S.fechaL+' '+S.hora+'</div><span class="dk-sim">Simulación · en tu negocio sí se cobra y se envía</span></div><button class="btn ghost" onclick="location.reload()">Hacer otro pedido</button><a class="btn" style="display:block;text-decoration:none" target="_blank" rel="noopener" href="'+DK.wa(msg)+'">Abrir en WhatsApp</a>';}
+function abandonar(){var n=document.getElementById("fNombre").value||"Javiera";var m=document.getElementById("modal");document.getElementById("modalCard").innerHTML='<h2>⏰ 45 minutos después…</h2><p class="hint">El cliente cerró la pestaña con '+items()+' producto(s) en el carrito ('+DK.clp(total())+'). El sistema le escribe solo:</p><div class="bubble">Hola '+DK.esc(n)+' 👋 Dejaste tu pedido a medio camino en Dulce Marea. Lo guardamos tal cual. Si lo terminas hoy, usa el cupón VUELVE10 y te descontamos 10% 🍰\n👉 dulcemarea.cl/carrito</div><span class="dk-sim">Simulación · en tu negocio sí se envía por WhatsApp o correo</span><button class="btn" onclick="volver()">Soy el cliente: volver y terminar</button><button class="btn ghost" onclick="document.getElementById(\'modal\').classList.remove(\'on\')">Cerrar</button>';m.classList.add("on");}
+function volver(){document.getElementById("modal").classList.remove("on");document.getElementById("cup").value="VUELVE10";aplicarCupon();}
+function render(){renderProds();renderCart();renderSteps();renderFechas();renderUps();DK.scan();}
+zh();render();
+</script>
+</body>
+</html>
